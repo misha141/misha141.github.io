@@ -1,1033 +1,266 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Misha Kumari — Software Engineer</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<style>
-:root{
-  --bg:#060610;
-  --accent:#00ffe0;
-  --accent2:#7c3aed;
-  --accent3:#ff6b6b;
-  --text:#e2e8f0;
-  --muted:#64748b;
-  --card:#0d0d1f;
-  --border:#1a1a35;
-}
-*{margin:0;padding:0;box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
-
-/* ── CURSOR ── */
-#cursor{position:fixed;width:12px;height:12px;background:var(--accent);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .2s,height .2s,opacity .2s;mix-blend-mode:screen}
-#cursor-ring{position:fixed;width:36px;height:36px;border:1px solid rgba(0,255,224,.4);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .08s ease-out,width .2s,height .2s}
-
-/* ── NAV ── */
-nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2.5rem;display:flex;justify-content:space-between;align-items:center;background:rgba(6,6,16,.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
-.logo{font-family:'Courier New',monospace;color:var(--accent);font-size:.95rem;letter-spacing:.1em}
-.logo span{color:#fff}
-.nav-links{display:flex;gap:2rem;list-style:none}
-.nav-links a{color:var(--muted);text-decoration:none;font-size:.85rem;letter-spacing:.08em;transition:color .2s;position:relative}
-.nav-links a::after{content:'';position:absolute;bottom:-3px;left:0;width:0;height:1px;background:var(--accent);transition:width .3s}
-.nav-links a:hover{color:var(--accent)}
-.nav-links a:hover::after{width:100%}
-
-/* ── PROFILE PHOTO ── */
-.hero-photo{width:68px;height:68px;border-radius:50%;border:2px solid var(--accent);object-fit:cover;object-position:center top;margin-bottom:1.2rem;display:block;box-shadow:0 0 20px rgba(0,255,224,.25)}
-
-/* ── HERO ── */
-#hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:6rem 2.5rem 2rem;gap:2rem;position:relative;overflow:hidden}
-.hero-left{z-index:2}
-.hero-tag{font-family:'Courier New',monospace;color:var(--accent);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:1.2rem;display:flex;align-items:center;gap:.5rem}
-.hero-tag::before{content:'';width:30px;height:1px;background:var(--accent)}
-.hero-name{font-size:clamp(2.5rem,5vw,4rem);font-weight:900;line-height:1.05;color:#fff;margin-bottom:.5rem}
-.hero-name .highlight{
-  background:linear-gradient(135deg,var(--accent),var(--accent2));
-  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text
-}
-.hero-role{font-size:1.1rem;color:var(--muted);margin-bottom:1.5rem;font-family:'Courier New',monospace}
-.typing-text{color:var(--accent)}
-.hero-bio{color:#8892a4;line-height:1.9;font-size:.95rem;max-width:480px;margin-bottom:2rem}
-.hero-cta{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2rem}
-.btn{padding:.7rem 1.6rem;border-radius:6px;font-size:.875rem;font-weight:600;text-decoration:none;transition:all .25s;display:inline-flex;align-items:center;gap:.5rem;cursor:pointer;border:none;font-family:inherit}
-.btn-glow{background:var(--accent);color:#06060f;box-shadow:0 0 20px rgba(0,255,224,.3)}
-.btn-glow:hover{box-shadow:0 0 40px rgba(0,255,224,.6);transform:translateY(-2px)}
-.btn-ghost{background:transparent;color:var(--text);border:1px solid var(--border)}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
-.hero-stats{display:flex;gap:2rem}
-.stat{text-align:center}
-.stat-num{font-size:1.8rem;font-weight:800;color:#fff;display:block}
-.stat-num span{color:var(--accent)}
-.stat-label{font-size:.72rem;color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
-
-/* ── 3D CANVAS ── */
-.hero-right{position:relative;height:500px;z-index:2}
-#hero-canvas{width:100%;height:100%;display:block}
-.canvas-label{position:absolute;bottom:1rem;left:50%;transform:translateX(-50%);font-family:'Courier New',monospace;font-size:.7rem;color:rgba(0,255,224,.4);letter-spacing:.15em;text-transform:uppercase;pointer-events:none}
-.upload-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;z-index:3}
-.upload-hint p{font-size:.7rem;color:rgba(0,255,224,.3);font-family:'Courier New',monospace;letter-spacing:.1em;margin-top:.5rem}
-
-/* ── SCROLL INDICATOR ── */
-.scroll-hint{position:absolute;bottom:2rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;color:var(--muted);font-size:.72rem;letter-spacing:.15em;text-transform:uppercase}
-.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--accent),transparent);animation:scrollPulse 2s ease-in-out infinite}
-@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(.8)}50%{opacity:1;transform:scaleY(1)}}
-
-/* ── SECTION BASE ── */
-section{padding:7rem 0}
-.container{max-width:1000px;margin:0 auto;padding:0 2.5rem}
-.sec-eyebrow{font-family:'Courier New',monospace;font-size:.72rem;color:var(--accent);letter-spacing:.2em;text-transform:uppercase;margin-bottom:.5rem}
-.sec-title{font-size:2.2rem;font-weight:800;color:#fff;margin-bottom:.75rem}
-.sec-sub{color:var(--muted);font-size:.95rem;margin-bottom:3.5rem;max-width:500px}
-
-/* ── EXPERIENCE (hero section) ── */
-#experience{background:linear-gradient(180deg,var(--bg) 0%,#080818 100%);position:relative}
-#experience::before{content:'EXPERIENCE';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:12rem;font-weight:900;color:rgba(255,255,255,.015);letter-spacing:.2em;pointer-events:none;white-space:nowrap}
-.exp-grid{display:grid;grid-template-columns:280px 1fr;gap:0;min-height:500px}
-.exp-tabs{display:flex;flex-direction:column;border-right:1px solid var(--border)}
-.exp-tab{padding:1.25rem 1.5rem;cursor:pointer;border-left:2px solid transparent;transition:all .25s;color:var(--muted);font-size:.875rem}
-.exp-tab:hover{color:var(--text);background:rgba(0,255,224,.03)}
-.exp-tab.active{border-left-color:var(--accent);color:var(--accent);background:rgba(0,255,224,.05)}
-.exp-tab-role{font-weight:600;font-size:.9rem;margin-bottom:.2rem}
-.exp-tab-co{font-size:.75rem;opacity:.7}
-.exp-tab-date{font-size:.7rem;font-family:'Courier New',monospace;margin-top:.3rem;opacity:.5}
-.exp-panels{flex:1;padding:0 2.5rem}
-.exp-panel{display:none;animation:fadeSlide .3s ease}
-.exp-panel.active{display:block}
-@keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-.exp-panel-role{font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:.25rem}
-.exp-panel-co{color:var(--accent);font-size:1rem;margin-bottom:.25rem}
-.exp-panel-date{font-family:'Courier New',monospace;font-size:.78rem;color:var(--muted);margin-bottom:1.5rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
-.exp-bullets{list-style:none;display:flex;flex-direction:column;gap:.9rem}
-.exp-bullets li{color:#8892a4;font-size:.95rem;line-height:1.75;padding-left:1.5rem;position:relative}
-.exp-bullets li::before{content:'▸';position:absolute;left:0;color:var(--accent);font-size:.9rem}
-.exp-bullets li strong{color:var(--text)}
-.exp-tags{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.5rem}
-.exp-tag{padding:.25rem .75rem;border-radius:20px;font-size:.72rem;background:rgba(0,255,224,.08);color:var(--accent);border:1px solid rgba(0,255,224,.2)}
-
-/* ── SKILLS ── */
-#skills{background:#080818}
-#skills-canvas-wrap{position:relative;height:460px;margin-bottom:-1rem}
-#skills-canvas{width:100%;height:100%;display:block}
-.skills-legend{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;padding:1rem 0 2rem}
-.skill-pill{padding:.35rem 1rem;border-radius:20px;font-size:.8rem;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .2s}
-.skill-pill:hover,.skill-pill.active{background:var(--accent);color:#06060f;border-color:var(--accent);box-shadow:0 0 12px rgba(0,255,224,.3)}
-
-.proj-preview img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .4s ease}
-.proj-card:hover .proj-preview img{transform:scale(1.05)}
-
-/* ── PROJECTS ── */
-#projects{background:linear-gradient(180deg,#080818 0%,var(--bg) 100%)}
-.projects-carousel{display:flex;align-items:center;gap:1.25rem;position:relative}
-.projects-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;flex:1;min-width:0}
-.proj-card.proj-hidden{display:none!important}
-.proj-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .3s,border-color .3s,box-shadow .3s;position:relative}
-.proj-card:hover{transform:translateY(-6px) scale(1.01);border-color:var(--accent);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(0,255,224,.1)}
-.proj-card-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,rgba(0,255,224,.06),transparent 70%);opacity:0;transition:opacity .3s}
-.proj-card:hover .proj-card-glow{opacity:1}
-.proj-preview{height:160px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative;overflow:hidden}
-.proj-preview canvas{position:absolute;inset:0;width:100%;height:100%}
-.proj-body{padding:1.5rem}
-.proj-name{font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:.25rem}
-.proj-type{font-size:.72rem;color:var(--accent);font-family:'Courier New',monospace;letter-spacing:.1em;margin-bottom:.75rem}
-.proj-desc{color:#8892a4;font-size:.875rem;line-height:1.7;margin-bottom:1rem}
-.proj-stack{display:flex;flex-wrap:wrap;gap:.4rem}
-.proj-stack span{padding:.2rem .6rem;border-radius:4px;font-size:.72rem;background:rgba(124,58,237,.12);color:#a78bfa;border:1px solid rgba(124,58,237,.25)}
-.proj-arrow{position:absolute;bottom:1.5rem;right:1.5rem;color:var(--accent);font-size:1.2rem;opacity:0;transition:opacity .3s,transform .3s}
-.proj-card:hover .proj-arrow{opacity:1;transform:translate(3px,-3px)}
-
-/* ── CAROUSEL NAV ── */
-.proj-nav-btn{width:48px;height:48px;flex-shrink:0;border-radius:50%;border:1.5px solid var(--accent);background:rgba(0,255,224,.06);color:var(--accent);font-size:1.5rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .25s;line-height:1;padding:0}
-.proj-nav-btn:hover{background:var(--accent);color:#06060f;box-shadow:0 0 20px rgba(0,255,224,.4);transform:scale(1.05)}
-.proj-nav-btn:disabled{opacity:.2;cursor:not-allowed;pointer-events:none}
-
-/* ── PROJECT MODAL ── */
-.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(12px)}
-.modal-overlay.open{opacity:1;pointer-events:all}
-.modal{background:#0d0d20;border:1px solid var(--border);border-radius:20px;max-width:700px;width:90%;max-height:88vh;overflow-y:auto;position:relative;transform:scale(.9) translateY(30px);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
-.modal-overlay.open .modal{transform:scale(1) translateY(0)}
-.modal-header{padding:2rem 2rem 1.5rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:#0d0d20;z-index:1;border-radius:20px 20px 0 0}
-.modal-close{position:absolute;top:1.5rem;right:1.5rem;background:transparent;border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1rem;transition:all .2s;display:flex;align-items:center;justify-content:center}
-.modal-close:hover{border-color:var(--accent3);color:var(--accent3)}
-.modal-title{font-size:1.6rem;font-weight:800;color:#fff;margin-bottom:.25rem}
-.modal-subtitle{color:var(--accent);font-family:'Courier New',monospace;font-size:.8rem;letter-spacing:.1em}
-.modal-body{padding:2rem}
-.modal-section{margin-bottom:2rem}
-.modal-section h4{font-size:.72rem;color:var(--muted);letter-spacing:.15em;text-transform:uppercase;margin-bottom:.75rem;font-family:'Courier New',monospace}
-.modal-section p{color:#8892a4;font-size:.95rem;line-height:1.8}
-.modal-section ul{list-style:none;display:flex;flex-direction:column;gap:.6rem}
-.modal-section ul li{color:#8892a4;font-size:.9rem;line-height:1.7;padding-left:1.25rem;position:relative}
-.modal-section ul li::before{content:'→';position:absolute;left:0;color:var(--accent)}
-.modal-stack{display:flex;flex-wrap:wrap;gap:.5rem}
-.modal-tag{padding:.3rem .9rem;border-radius:20px;font-size:.78rem;background:rgba(0,255,224,.07);color:var(--accent);border:1px solid rgba(0,255,224,.2)}
-.modal-links{display:flex;gap:1rem;margin-top:1.5rem}
-
-/* ── CONTACT ── */
-#contact{background:#080818}
-.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
-.contact-heading{font-size:1.3rem;font-weight:700;color:#fff;margin-bottom:.75rem}
-.contact-text{color:#8892a4;font-size:.95rem;line-height:1.8;margin-bottom:2rem}
-.contact-row{display:flex;flex-direction:column;gap:.75rem}
-.contact-item{display:flex;align-items:center;gap:.85rem;color:#8892a4;text-decoration:none;font-size:.9rem;transition:color .2s;padding:.6rem;border-radius:8px;border:1px solid transparent;transition:all .2s}
-.contact-item:hover{color:var(--accent);border-color:rgba(0,255,224,.15);background:rgba(0,255,224,.04)}
-.contact-icon{width:36px;height:36px;background:var(--card);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;transition:all .2s}
-.contact-item:hover .contact-icon{border-color:var(--accent);color:var(--accent)}
-.contact-form{display:flex;flex-direction:column;gap:1rem}
-.field{display:flex;flex-direction:column;gap:.35rem}
-.field label{font-size:.72rem;color:var(--muted);letter-spacing:.1em;font-family:'Courier New',monospace}
-.field input,.field textarea{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.8rem 1rem;color:var(--text);font-size:.9rem;font-family:inherit;transition:border-color .2s,box-shadow .2s;resize:vertical}
-.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,255,224,.08)}
-
-/* ── FOOTER ── */
-footer{text-align:center;padding:2rem;color:var(--muted);font-size:.78rem;font-family:'Courier New',monospace;border-top:1px solid var(--border)}
-
-/* ── ANIMATIONS ── */
-.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s ease}
-.reveal.visible{opacity:1;transform:translateY(0)}
-
-@media(max-width:768px){
-  #hero{grid-template-columns:1fr;grid-template-rows:auto 300px}
-  .exp-grid{grid-template-columns:1fr}
-  .exp-tabs{flex-direction:row;overflow-x:auto;border-right:none;border-bottom:1px solid var(--border)}
-  .exp-tab{border-left:none;border-bottom:2px solid transparent;white-space:nowrap}
-  .exp-tab.active{border-left:none;border-bottom-color:var(--accent)}
-  .contact-grid{grid-template-columns:1fr}
-  .projects-grid{grid-template-columns:1fr}
-  .projects-carousel{gap:.6rem}
-  .proj-nav-btn{width:38px;height:38px;font-size:1.1rem}
-}
-</style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Misha Kumari · Java Full Stack Engineer</title>
+<link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-<div id="cursor"></div>
-<div id="cursor-ring"></div>
-
-<!-- NAV -->
-<nav>
-  <div class="logo">mk<span>.dev</span></div>
-  <ul class="nav-links">
-    <li><a href="#experience">Experience</a></li>
-    <li><a href="#skills">Skills</a></li>
-    <li><a href="#projects">Projects</a></li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="Misha_Kumari-SE.pdf" target="_blank" rel="noopener noreferrer">Resume ↗</a></li>
-  </ul>
+<!-- ============================ NAV ============================ -->
+<nav class="nav" id="nav">
+  <div class="nav-inner liquid-glass">
+    <div class="nav-left">
+      <a class="brand" href="#top">
+        <span class="mark">M</span>
+        <span>Misha Kumari</span>
+      </a>
+      <div class="nav-links">
+        <a href="#work">Work</a>
+        <a href="#journey">Journey</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+    <a class="nav-cta liquid-glass" href="#contact">Get in touch</a>
+  </div>
 </nav>
 
-<!-- HERO -->
-<section id="hero">
-  <div class="hero-left">
-    <img src="images/Passport_Size_Photo.jpg" class="hero-photo" alt="Misha Kumari"/>
-    <div class="hero-tag">Software Engineer</div>
-    <h1 class="hero-name">Misha<br><span class="highlight">Kumari</span></h1>
-    <div class="hero-role">&gt; <span class="typing-text" id="typed"></span><span style="color:var(--accent);animation:blink 1s infinite">|</span></div>
-    <p class="hero-bio">4+ years building backend systems that move real money and data — high-throughput Java microservices at Dell, cloud-native deployments, and now AI applications powered by RAG and multi-agent architectures. MS Software Engineering @ ASU, May 2026.</p>
-    <div class="hero-cta">
-      <a href="#projects" class="btn btn-glow">View My Work</a>
-      <a href="mailto:mishakumari559@gmail.com" class="btn btn-ghost">Let's Talk</a>
-    </div>
-    <div class="hero-stats">
-      <div class="stat"><span class="stat-num">4<span>+</span></span><div class="stat-label">Years Exp.</div></div>
-      <div class="stat"><span class="stat-num">1.5<span>M</span></span><div class="stat-label">Txns / Day</div></div>
-      <div class="stat"><span class="stat-num">5<span>k</span></span><div class="stat-label">Users Served</div></div>
+<!-- ============================ HERO ============================ -->
+<header class="hero" id="top" data-screen-label="Hero">
+  <video class="hero-video" id="heroVideo" muted playsinline preload="auto"
+    src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260328_115001_bcdaa3b4-03de-47e7-ad63-ae3e392c32d4.mp4"></video>
+  <div class="hero-veil"></div>
+
+  <div class="hero-content">
+    <div class="eyebrow hero-eyebrow reveal in">Java Full Stack Engineer · AI Systems</div>
+    <h1 class="reveal in" data-d="1">I engineer scalable systems<br />and bring <em>AI</em> to life</h1>
+    <p class="sub reveal in" data-d="2">From 1.5M+ daily transactions at Dell to real-time AI matching at Arizona State. I build backends that don't flinch and intelligence that ships.</p>
+    <div class="hero-actions reveal in" data-d="3">
+      <a class="btn btn-primary" href="#work">
+        View my work
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+      <a class="btn btn-glass liquid-glass" href="#contact">Get in touch</a>
     </div>
   </div>
-  <div class="hero-right">
-    <canvas id="hero-canvas"></canvas>
-    <img src="images/hero-ai.png" alt="" aria-hidden="true" style="position:absolute;bottom:0;right:0;width:140px;opacity:.18;pointer-events:none;filter:hue-rotate(160deg) saturate(1.5)"/>
-    <div class="canvas-label">// interactive — drag to rotate</div>
-  </div>
-  <div class="scroll-hint">
-    <div class="scroll-line"></div>
-    scroll
+
+  <a class="scroll-cue" href="#statement" aria-label="Scroll down">
+    <span>Scroll</span>
+    <span class="bar"></span>
+  </a>
+</header>
+
+<!-- ====================== STATEMENT / MOTIVATIONS ====================== -->
+<section class="statement" id="statement" data-screen-label="Statement">
+  <div class="wrap statement-center">
+    <div class="eyebrow reveal" style="margin-bottom:30px;">What drives me</div>
+    <p class="statement-lead reveal" data-d="1">I'm drawn to the hard, invisible work, pipelines that stay up at 2am, the coverage that turns 15% into 70%, the algorithm that quietly puts the right two people in a room. <span class="muted">Good engineering is empathy at scale, and AI is the most exciting place to practice it.</span></p>
   </div>
 </section>
 
-<!-- EXPERIENCE -->
-<section id="experience">
-  <div class="container">
-    <div class="sec-eyebrow">// career</div>
-    <h2 class="sec-title">Experience</h2>
-    <p class="sec-sub">Where I've shipped real things that real people use.</p>
-    <div class="exp-grid reveal">
-      <div class="exp-tabs">
-        <div class="exp-tab active" data-tab="0">
-          <div class="exp-tab-role">SWE Intern</div>
-          <div class="exp-tab-co">Arizona State University</div>
-          <div class="exp-tab-date">2024 – 2026</div>
-        </div>
-        <div class="exp-tab" data-tab="1">
-          <div class="exp-tab-role">Software Engineer II</div>
-          <div class="exp-tab-co">Dell Technologies</div>
-          <div class="exp-tab-date">2023 – 2024</div>
-        </div>
-        <div class="exp-tab" data-tab="2">
-          <div class="exp-tab-role">Software Engineer I</div>
-          <div class="exp-tab-co">Dell Technologies</div>
-          <div class="exp-tab-date">2021 – 2023</div>
-        </div>
-        <div class="exp-tab" data-tab="3">
-          <div class="exp-tab-role">SWE Intern</div>
-          <div class="exp-tab-co">Cognizant</div>
-          <div class="exp-tab-date">2021</div>
-        </div>
-      </div>
-      <div class="exp-panels">
-        <div class="exp-panel active" data-panel="0">
-          <div class="exp-panel-role">Software Engineer Intern</div>
-          <div class="exp-panel-co">Arizona State University — Career Services</div>
-          <div class="exp-panel-date">Oct 2024 – May 2026 · Tempe, AZ (Part-time)</div>
-          <ul class="exp-bullets">
-            <li>Built a full-stack hackathon management platform from scratch using <strong>React, Node.js, and PostgreSQL</strong>. Handled registration, team formation, submissions, and judging for 10 organizations — sustained <strong>500+ concurrent users</strong> without a hitch during peak events.</li>
-            <li>Designed a <strong>real-time mentor-matching app</strong> backed by WebSockets and Redis. Wrote a custom bipartite algorithm that extracted skills from resumes via NLP and used them to match students with relevant industry professionals live.</li>
-            <li>Shipped a Career Services portal in <strong>Next.js + AWS S3</strong> with embedded Python/Pandas dashboards — gave the team data visibility into <strong>5,000+ monthly student interactions</strong> they previously had no insight into.</li>
-          </ul>
-          <div class="exp-tags"><span class="exp-tag">React</span><span class="exp-tag">Node.js</span><span class="exp-tag">PostgreSQL</span><span class="exp-tag">WebSockets</span><span class="exp-tag">Redis</span><span class="exp-tag">NLP</span><span class="exp-tag">Next.js</span><span class="exp-tag">AWS S3</span></div>
-        </div>
-        <div class="exp-panel" data-panel="1">
-          <div class="exp-panel-role">Software Engineer II</div>
-          <div class="exp-panel-co">Dell Technologies</div>
-          <div class="exp-panel-date">Mar 2023 – Jul 2024 · India</div>
-          <ul class="exp-bullets">
-            <li>Owned the reliability of async event pipelines — <strong>Spring Boot, RabbitMQ, IBM MQ</strong> — processing over <strong>1.5 million transactions a day</strong> across distributed enterprise nodes. Focused heavily on failure recovery and delivery guarantees.</li>
-            <li>Managed cloud deployments on <strong>Pivotal Cloud Foundry</strong> via GitLab CI/CD, configured auto-scaling tied to live load metrics, and reduced idle resource waste across environments.</li>
-            <li>Brought legacy Java module test coverage from <strong>15% → 70%</strong> using JUnit and Mockito — hit all SonarQube gates and stopped a pattern of regressions that had been hitting production repeatedly.</li>
-          </ul>
-          <div class="exp-tags"><span class="exp-tag">Spring Boot</span><span class="exp-tag">RabbitMQ</span><span class="exp-tag">IBM MQ</span><span class="exp-tag">PCF</span><span class="exp-tag">GitLab CI/CD</span><span class="exp-tag">JUnit</span><span class="exp-tag">Mockito</span></div>
-        </div>
-        <div class="exp-panel" data-panel="2">
-          <div class="exp-panel-role">Software Engineer I</div>
-          <div class="exp-panel-co">Dell Technologies</div>
-          <div class="exp-panel-date">Sep 2021 – Mar 2023 · India</div>
-          <ul class="exp-bullets">
-            <li>Broke apart legacy <strong>ASP.NET SOAP monoliths</strong> into lightweight REST microservices. Cut end-to-end response times by <strong>30%</strong> and reduced server memory consumption — services became far easier to deploy and scale independently.</li>
-            <li>Wired <strong>HashiCorp Vault credential rotation</strong> directly into CI/CD pipelines — passwords rotated automatically, zero downtime, no engineer needed to touch anything during security patches.</li>
-            <li>Wrote a <strong>Python ETL pipeline</strong> on a cron schedule that fetched, sanitized, and delivered database records securely to external client NAS endpoints. Replaced a manual, error-prone process the team had been running for years.</li>
-          </ul>
-          <div class="exp-tags"><span class="exp-tag">Java</span><span class="exp-tag">C#</span><span class="exp-tag">REST Microservices</span><span class="exp-tag">HashiCorp Vault</span><span class="exp-tag">Python</span><span class="exp-tag">ETL</span><span class="exp-tag">CI/CD</span></div>
-        </div>
-        <div class="exp-panel" data-panel="3">
-          <div class="exp-panel-role">Software Engineering Intern</div>
-          <div class="exp-panel-co">Cognizant</div>
-          <div class="exp-panel-date">Mar 2021 – Aug 2021 · India</div>
-          <ul class="exp-bullets">
-            <li>Built a financial dashboard in <strong>Angular and TypeScript</strong> with state management and client-side validation — reduced data-entry errors by <strong>25%</strong> across the module.</li>
-            <li>Developed <strong>REST APIs in Spring Boot and Hibernate</strong> to automate high-volume account statement generation, tuned the underlying PostgreSQL queries for fast retrieval under peak load.</li>
-          </ul>
-          <div class="exp-tags"><span class="exp-tag">Angular</span><span class="exp-tag">TypeScript</span><span class="exp-tag">Spring Boot</span><span class="exp-tag">Hibernate</span><span class="exp-tag">PostgreSQL</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SKILLS -->
-<section id="skills">
-  <div class="container">
-    <div class="sec-eyebrow">// toolkit</div>
-    <h2 class="sec-title">Skills</h2>
-    <p class="sec-sub">Click a skill to highlight it in 3D. Drag to explore.</p>
-  </div>
-  <div id="skills-canvas-wrap">
-    <canvas id="skills-canvas"></canvas>
-  </div>
-  <div class="container">
-    <div class="skills-legend" id="skills-legend"></div>
-  </div>
-</section>
-
-<!-- PROJECTS -->
-<section id="projects">
-  <div class="container">
-    <div class="sec-eyebrow">// work</div>
-    <h2 class="sec-title">Projects</h2>
-    <p class="sec-sub">Click any card to dive deep.</p>
-    <div class="projects-carousel">
-      <button class="proj-nav-btn" id="proj-prev" aria-label="Previous projects" disabled>&#8249;</button>
-      <div class="projects-grid">
-
-      <div class="proj-card reveal" data-project="0">
-        <div class="proj-card-glow"></div>
-        <div class="proj-preview" style="background:linear-gradient(135deg,#1a0800,#2a1200)">
-          <img src="images/wial-platform.svg" alt="WIAL Platform preview" loading="lazy"/>
-        </div>
-        <div class="proj-body">
-          <div class="proj-name">WIAL Platform</div>
-          <div class="proj-type">// Nonprofit · Next.js · AI · Supabase</div>
-          <div class="proj-desc">Centralized nonprofit management platform for WIAL Global — role-based dashboards, Stripe payments, and AI-assisted content workflows across global chapters.</div>
-          <div class="proj-stack"><span>Next.js 14</span><span>TypeScript</span><span>Supabase</span><span>Stripe</span><span>OpenAI</span></div>
-        </div>
-        <div class="proj-arrow">↗</div>
-      </div>
-
-      <div class="proj-card reveal" data-project="1">
-        <div class="proj-card-glow"></div>
-        <div class="proj-preview" style="background:linear-gradient(135deg,#0d0d2e,#1a0a2e)">
-          <img src="images/claimcheck.svg" alt="ClaimCheck preview" loading="lazy"/>
-        </div>
-        <div class="proj-body">
-          <div class="proj-name">ClaimCheck</div>
-          <div class="proj-type">// AI · RAG · Multi-Agent</div>
-          <div class="proj-desc">Real-time AI fact-verification engine that checks live meeting transcripts against trusted sources with full citation.</div>
-          <div class="proj-stack"><span>Python</span><span>FastAPI</span><span>RAG</span><span>Pinecone</span><span>OpenAI</span></div>
-        </div>
-        <div class="proj-arrow">↗</div>
-      </div>
-
-      <div class="proj-card reveal" data-project="2">
-        <div class="proj-card-glow"></div>
-        <div class="proj-preview" style="background:linear-gradient(135deg,#0a1a1a,#0a2020)">
-          <img src="images/orby.svg" alt="Orby preview" loading="lazy"/>
-        </div>
-        <div class="proj-body">
-          <div class="proj-name">Orby</div>
-          <div class="proj-type">// Voice AI · Agentic · AWS</div>
-          <div class="proj-desc">Voice-driven productivity assistant — speak a command, watch it execute multi-step workflows end-to-end.</div>
-          <div class="proj-stack"><span>Whisper</span><span>FastAPI</span><span>Python</span><span>Docker</span><span>AWS EC2</span></div>
-        </div>
-        <div class="proj-arrow">↗</div>
-      </div>
-
-      <div class="proj-card reveal" data-project="3">
-        <div class="proj-card-glow"></div>
-        <div class="proj-preview" style="background:linear-gradient(135deg,#1a0a1a,#2a0f2a)">
-          <img src="images/NMTSA.png" alt="NMTSA Website preview" loading="lazy"/>
-        </div>
-        <div class="proj-body">
-          <div class="proj-name">NMTSA Website</div>
-          <div class="proj-type">// CMS · AI Chatbot · Opportunity Hack</div>
-          <div class="proj-desc">Full-stack CMS website with an AI chatbot for NMTSA — staff update content without code, chatbot routes users with intent recognition.</div>
-          <div class="proj-stack"><span>React.js</span><span>TypeScript</span><span>Spring Boot</span><span>FastAPI</span><span>MongoDB</span></div>
-        </div>
-        <div class="proj-arrow">↗</div>
-      </div>
-
-      <div class="proj-card reveal" data-project="4">
-        <div class="proj-card-glow"></div>
-        <div class="proj-preview" style="background:linear-gradient(135deg,#041204,#081a08)">
-          <img src="images/syncboard_generated.svg" alt="SyncBoard preview" loading="lazy"/>
-        </div>
-        <div class="proj-body">
-          <div class="proj-name">SyncBoard</div>
-          <div class="proj-type">// Project Management · GitHub Webhooks</div>
-          <div class="proj-desc">Jira-like PM app with real-time task tracking and GitHub Webhooks — task status updates automatically when commits are pushed.</div>
-          <div class="proj-stack"><span>React.js</span><span>Spring Boot</span><span>MongoDB</span><span>JWT</span><span>GitHub Webhooks</span></div>
-        </div>
-        <div class="proj-arrow">↗</div>
-      </div>
-
-      <div class="proj-card reveal" data-project="5">
-        <div class="proj-card-glow"></div>
-        <div class="proj-preview" style="background:linear-gradient(135deg,#0a1220,#0f1830)">
-          <img src="images/mentormatch.svg" alt="MentorMatch preview" loading="lazy"/>
-        </div>
-        <div class="proj-body">
-          <div class="proj-name">MentorMatch</div>
-          <div class="proj-type">// Real-Time · NLP · WebSockets</div>
-          <div class="proj-desc">Live mentor-student pairing via a custom bipartite algorithm on NLP-extracted resume skills. 500+ concurrent users, no waiting room.</div>
-          <div class="proj-stack"><span>Node.js</span><span>WebSockets</span><span>Redis</span><span>NLP</span><span>PostgreSQL</span></div>
-        </div>
-        <div class="proj-arrow">↗</div>
-      </div>
-
-      <div class="proj-card reveal" data-project="6">
-        <div class="proj-card-glow"></div>
-        <div class="proj-preview" style="background:linear-gradient(135deg,#1a1400,#2a2000)">
-          <img src="images/GraceLang.png" alt="GraceLang preview" loading="lazy"/>
-        </div>
-        <div class="proj-body">
-          <div class="proj-name">GraceLang</div>
-          <div class="proj-type">// Programming Language · Compiler · ASU</div>
-          <div class="proj-desc">A beginner-friendly programming language built from scratch — full lexer, parser, AST, and interpreter, inspired by Grace Hopper.</div>
-          <div class="proj-stack"><span>Compiler Design</span><span>Lexer</span><span>Parser</span><span>AST</span><span>Python</span></div>
-        </div>
-        <div class="proj-arrow">↗</div>
-      </div>
-
-      <div class="proj-card reveal" data-project="7">
-        <div class="proj-card-glow"></div>
-        <div class="proj-preview" style="background:linear-gradient(135deg,#0d0520,#180a30)">
-          <img src="images/scrum_simulator_generated.svg" alt="Scrum Simulator preview" loading="lazy"/>
-        </div>
-        <div class="proj-body">
-          <div class="proj-name">Scrum Simulator</div>
-          <div class="proj-type">// Agile PM · Java GUI · ASU</div>
-          <div class="proj-desc">Java Swing app simulating Scrum workflows — led as Scrum Master across multiple sprints with weekly standups and retrospectives.</div>
-          <div class="proj-stack"><span>Java</span><span>Java Swing</span><span>Agile</span><span>Scrum</span><span>OOP</span></div>
-        </div>
-        <div class="proj-arrow">↗</div>
-      </div>
-
-      <div class="proj-card reveal" data-project="8">
-        <div class="proj-card-glow"></div>
-        <div class="proj-preview" style="background:linear-gradient(135deg,#1a0505,#2a0808)">
-          <img src="images/intent-recognition.svg" alt="Intent Recognition preview" loading="lazy"/>
-        </div>
-        <div class="proj-body">
-          <div class="proj-name">Intent Recognition</div>
-          <div class="proj-type">// NLP · Neural Network · Dell</div>
-          <div class="proj-desc">Intent recognition chatbot at Dell using TensorFlow and NLP — integrated into the enterprise .NET application via a Flask API bridge.</div>
-          <div class="proj-stack"><span>Python</span><span>TensorFlow</span><span>TFLearn</span><span>NLTK</span><span>Flask</span></div>
-        </div>
-        <div class="proj-arrow">↗</div>
-      </div>
-
-      <div class="proj-card reveal" data-project="9">
-        <div class="proj-card-glow"></div>
-        <div class="proj-preview" style="background:linear-gradient(135deg,#041018,#081a28)">
-          <img src="images/smart-city-parking.svg" alt="Smart City Parking preview" loading="lazy"/>
-        </div>
-        <div class="proj-body">
-          <div class="proj-name">Smart City Parking</div>
-          <div class="proj-type">// Android · QR Codes · DIT University</div>
-          <div class="proj-desc">Android parking management app using QR codes and socket communication — auto-tracks entry/exit time and calculates payments.</div>
-          <div class="proj-stack"><span>Java</span><span>Android</span><span>Java Swing</span><span>Socket Programming</span><span>QR Codes</span></div>
-        </div>
-        <div class="proj-arrow">↗</div>
-      </div>
-
-      </div>
-      <button class="proj-nav-btn" id="proj-next" aria-label="Next projects">&#8250;</button>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section id="contact">
-  <div class="container">
-    <div class="sec-eyebrow">// let's build something</div>
-    <h2 class="sec-title">Get In Touch</h2>
-    <div class="contact-grid reveal">
+<!-- ============================ WORK ============================ -->
+<section class="block" id="work" data-screen-label="Selected work">
+  <div class="wrap">
+    <div class="section-head">
       <div>
-        <div class="contact-heading">Open to new opportunities</div>
-        <div class="contact-text">I'm actively looking for backend or backend/AI engineering roles. If you're building something interesting — or just want to talk shop — I'm always down.</div>
-        <div class="contact-row">
-          <a href="mailto:mishakumari559@gmail.com" class="contact-item"><div class="contact-icon">✉</div>mishakumari559@gmail.com</a>
-          <a href="https://linkedin.com/in/misha-kumari/" target="_blank" rel="noopener noreferrer" class="contact-item"><div class="contact-icon">in</div>linkedin.com/in/misha-kumari</a>
-          <a href="https://github.com/misha141" target="_blank" rel="noopener noreferrer" class="contact-item"><div class="contact-icon">gh</div>github.com/misha141</a>
-        </div>
+        <div class="eyebrow reveal" style="margin-bottom:16px;">Selected work</div>
+        <h2 class="title reveal" data-d="1">Things I've built<br />that hold up under load</h2>
       </div>
-      <form class="contact-form" onsubmit="handleSubmit(event)">
-        <div class="field"><label>NAME</label><input type="text" placeholder="Your name" required/></div>
-        <div class="field"><label>EMAIL</label><input type="email" placeholder="you@company.com" required/></div>
-        <div class="field"><label>MESSAGE</label><textarea rows="4" placeholder="What are you building?" required></textarea></div>
-        <button type="submit" class="btn btn-glow">Send it →</button>
-      </form>
+      <p class="lead reveal" data-d="2">A few systems where reliability, real-time data, and a bit of intelligence had to coexist.</p>
+    </div>
+
+    <div class="work-grid">
+      <article class="work-card span-2 liquid-glass glass-solid reveal">
+        <span class="tag">Dell Technologies · Backend Platform</span>
+        <h3>Event-driven pipelines orchestrating 1.5M+ daily transactions</h3>
+        <p>Fault-tolerant, asynchronous messaging across distributed enterprise nodes, built with Spring Boot, RabbitMQ and IBM MQ, deployed cloud-native on PCF with auto-scaling tuned to cut infrastructure overhead.</p>
+        <div class="metric-row">
+          <div class="metric"><span class="v">1.5M+</span><span class="l">daily transactions</span></div>
+          <div class="metric"><span class="v">15→70%</span><span class="l">test coverage</span></div>
+          <div class="metric"><span class="v">0</span><span class="l">prod regressions</span></div>
+        </div>
+        <div class="stack"><span>Spring Boot</span><span>RabbitMQ</span><span>IBM MQ</span><span>PCF</span><span>GitLab CI/CD</span><span>JUnit / Mockito</span></div>
+      </article>
+
+      <article class="work-card liquid-glass glass-solid reveal" data-d="1">
+        <span class="tag">Arizona State · Full Stack</span>
+        <h3>Hackathon management platform</h3>
+        <p>A full-stack platform for 10 organizations that automated event workflows and held steady under 500+ concurrent users.</p>
+        <div class="stack"><span>React</span><span>Node.js</span><span>PostgreSQL</span></div>
+      </article>
+
+      <article class="work-card liquid-glass glass-solid reveal" data-d="2">
+        <span class="tag">Arizona State · Real-time / AI</span>
+        <h3>Mentor matching engine</h3>
+        <p>A real-time networking app pairing students with industry mentors via a custom bipartite matching algorithm over NLP-extracted resume skills.</p>
+        <div class="stack"><span>WebSockets</span><span>Redis</span><span>NLP</span></div>
+      </article>
+
+      <article class="work-card liquid-glass glass-solid reveal" data-d="1">
+        <span class="tag">Arizona State · Data</span>
+        <h3>Career Services portal &amp; analytics</h3>
+        <p>A centralized portal with custom Python/Pandas dashboards tracking engagement across 5,000+ monthly student interactions.</p>
+        <div class="stack"><span>Next.js</span><span>AWS S3</span><span>Python · Pandas</span></div>
+      </article>
+
+      <article class="work-card liquid-glass glass-solid reveal" data-d="2">
+        <span class="tag">Dell Technologies · Modernization</span>
+        <h3>SOAP monoliths → REST microservices</h3>
+        <p>Refactored legacy ASP.NET monoliths into lightweight services, 30% faster payloads, and automated zero-downtime Vault credential rotation in CI/CD.</p>
+        <div class="stack"><span>.NET</span><span>REST</span><span>HashiCorp Vault</span></div>
+      </article>
     </div>
   </div>
 </section>
 
-<footer>// misha kumari · mishakumari559@gmail.com · built with three.js + ☕</footer>
-
-<!-- PROJECT MODAL -->
-<div class="modal-overlay" id="modal-overlay">
-  <div class="modal" id="modal">
-    <div class="modal-header">
-      <div class="modal-title" id="modal-title"></div>
-      <div class="modal-subtitle" id="modal-subtitle"></div>
-      <button class="modal-close" id="modal-close">✕</button>
+<!-- ============================ JOURNEY ============================ -->
+<section class="block" id="journey" data-screen-label="Journey" style="padding-top:30px;">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow reveal" style="margin-bottom:16px;">The journey</div>
+        <h2 class="title reveal" data-d="1">Five years, four<br />engineering homes</h2>
+      </div>
+      <p class="lead reveal" data-d="2">From enterprise-scale transaction systems in India to AI-driven platforms in the US.</p>
     </div>
-    <div class="modal-body" id="modal-body"></div>
+
+    <div class="timeline">
+      <article class="tl-item liquid-glass glass-solid reveal">
+        <div class="tl-meta">
+          <span class="tl-when">Oct 2024 – May 2026</span>
+          <span class="tl-role serif">Software Engineer Intern</span>
+          <span class="tl-org">Arizona State University <span class="place">· USA</span></span>
+        </div>
+        <ul class="tl-points">
+          <li>Engineered a full-stack hackathon management platform <b>(React, Node.js, PostgreSQL)</b> for 10 organizations, automating workflows and supporting <b>500+ concurrent users</b>.</li>
+          <li>Architected a real-time networking app using <b>WebSockets and Redis</b>, with a custom bipartite matching algorithm pairing students to mentors on NLP-extracted resume skills.</li>
+          <li>Built a centralized Career Services portal <b>(Next.js, AWS S3)</b> with Python/Pandas analytics across <b>5,000+ monthly</b> student interactions.</li>
+        </ul>
+      </article>
+
+      <article class="tl-item liquid-glass glass-solid reveal">
+        <div class="tl-meta">
+          <span class="tl-when">Mar 2023 – Jul 2024</span>
+          <span class="tl-role serif">Software Engineer II</span>
+          <span class="tl-org">Dell Technologies <span class="place">· India</span></span>
+        </div>
+        <ul class="tl-points">
+          <li>Architected fault-tolerant, asynchronous event-driven pipelines <b>(Spring Boot, RabbitMQ, IBM MQ)</b> orchestrating <b>1.5M+ daily transactions</b> across distributed nodes.</li>
+          <li>Provisioned cloud-native deployments on <b>Pivotal Cloud Foundry</b> via GitLab CI/CD with dynamic auto-scaling that reduced infrastructure overhead.</li>
+          <li>Expanded JUnit &amp; Mockito coverage of legacy modules from <b>15% to 70%</b>, exceeding SonarQube gates and eliminating production regressions.</li>
+        </ul>
+      </article>
+
+      <article class="tl-item liquid-glass glass-solid reveal">
+        <div class="tl-meta">
+          <span class="tl-when">Sep 2021 – Mar 2023</span>
+          <span class="tl-role serif">Software Engineer I</span>
+          <span class="tl-org">Dell Technologies <span class="place">· India</span></span>
+        </div>
+        <ul class="tl-points">
+          <li>Refactored legacy <b>ASP.NET SOAP monoliths</b> into lightweight RESTful microservices, accelerating payload response times by <b>30%</b> and cutting memory use.</li>
+          <li>Automated <b>HashiCorp Vault</b> credential rotation inside CI/CD, standardizing zero-downtime security patch cycles.</li>
+          <li>Engineered a Python ETL pipeline that fetched, transformed and securely delivered sanitized records to external client NAS endpoints on a strict cron schedule.</li>
+        </ul>
+      </article>
+
+      <article class="tl-item liquid-glass glass-solid reveal">
+        <div class="tl-meta">
+          <span class="tl-when">Mar 2021 – Aug 2021</span>
+          <span class="tl-role serif">Software Engineering Intern</span>
+          <span class="tl-org">Cognizant <span class="place">· India</span></span>
+        </div>
+        <ul class="tl-points">
+          <li>Constructed a responsive financial dashboard <b>(Angular, TypeScript)</b> with state management and client-side validation that reduced data-entry errors by <b>25%</b>.</li>
+          <li>Developed REST APIs <b>(Spring Boot, Hibernate)</b> to automate high-volume account statement generation, optimizing PostgreSQL queries for rapid retrieval.</li>
+        </ul>
+      </article>
+    </div>
   </div>
-</div>
+</section>
 
-<script>
-// ── DATA ──
-const PROJECTS = [
-  {
-    name:'WIAL Platform',subtitle:'// Nonprofit Management · Next.js · AI',date:'Apr 2026',
-    overview:'A centralized nonprofit management platform for WIAL Global built with Next.js 14, TypeScript, Supabase, and Stripe. Streamlines chapter operations, coach management, event workflows, and payments across global and local organizations.',
-    highlights:['Built role-based dashboards for admins, chapter leaders, and coaches — content management, coach approvals, membership workflows, and administrative reporting in one place','Integrated Stripe for payment processing across global chapter memberships and event registrations with secure webhook handling','Implemented AI-assisted content workflows using OpenAI APIs, improving branding consistency and operational efficiency across WIAL chapters','Deployed on Vercel with a scalable multi-tenant Supabase architecture supporting chapters worldwide'],
-    stack:['Next.js 14','TypeScript','Supabase','Stripe','OpenAI API','React','Vercel'],
-    github:'https://github.com/misha141'
-  },
-  {
-    name:'ClaimCheck',subtitle:'// Real-Time AI Fact-Verification System',date:'Mar 2026',
-    overview:'A multi-agent AI system that listens to live meeting transcripts and verifies claims in real time against a curated knowledge base. Every output is linked back to the specific source — no hallucinations, full traceability.',
-    highlights:['Built a multi-agent orchestration layer where specialized agents handle ingestion, retrieval, verification, and response formatting independently','Designed the RAG retrieval pipeline with Pinecone vector embeddings — documents chunked, embedded, and indexed for sub-second lookup during live meetings','Integrated OpenAI APIs for both embedding and reasoning with prompt engineering tuned for factual claim decomposition','FastAPI backend exposes a WebSocket endpoint for real-time transcript streaming with per-sentence verification'],
-    stack:['Python','FastAPI','RAG','Pinecone','OpenAI GPT-4','Vector Embeddings','Multi-Agent','WebSocket'],
-    github:'https://github.com/misha141'
-  },
-  {
-    name:'Orby',subtitle:'// Voice-Driven Productivity Assistant',date:'Mar 2026',
-    overview:'A full-stack voice assistant that transcribes speech with OpenAI Whisper, classifies intent, and executes multi-step agentic workflows to automate routine tasks end-to-end.',
-    highlights:['Integrated OpenAI Whisper for real-time speech-to-text transcription with high accuracy on technical vocabulary','Built an intent classification layer routing commands to the right workflow executor — scheduling, notes, reminders, web queries','Designed a task orchestration engine with retry logic and state tracking across multi-step workflows','Containerized with Docker and deployed on AWS EC2 with Nginx reverse proxy for production access'],
-    stack:['OpenAI Whisper','FastAPI','Python','Docker','AWS EC2','Agentic Workflows','Nginx'],
-    github:'https://github.com/misha141/Orby'
-  },
-  {
-    name:'NMTSA Website',subtitle:'// CMS + AI Chatbot · Opportunity Hack 2025',date:'Oct 2025',
-    overview:'A full-stack CMS-driven website with an AI chatbot for NMTSA, built at Opportunity Hack 2025. The admin CMS lets staff update site content without code; the chatbot routes queries with intent recognition.',
-    highlights:['Built a CMS admin interface allowing non-technical staff to update sections, pages, and assets without code','Designed an AI chatbot with intent routing and domain-grounded links for faster site navigation','Secured the backend with HttpOnly cookies, strict CORS, rate-limited login, and Argon2id password hashing (auto-migrates from bcrypt)','Integrated a FastAPI ML backend for intent classification with a React.js frontend'],
-    stack:['React.js','TypeScript','Spring Boot','FastAPI','MongoDB','Machine Learning'],
-    github:'https://github.com/misha141'
-  },
-  {
-    name:'SyncBoard',subtitle:'// Project Management + GitHub Webhooks',date:'Jul 2025',
-    overview:'A full-stack Jira-like project management app with real-time task tracking and GitHub Webhooks integration — task status updates automatically when commits are pushed.',
-    highlights:['Built a React frontend with dynamic task modals, status grouping, filtering, and full CRUD for tasks and projects','Developed a Spring Boot backend with JWT-based authentication and role-based access control','Integrated MongoDB for flexible document storage with optimized queries supporting real-time task updates','Connected GitHub Webhooks to auto-update task status when code is pushed with predefined commit syntax'],
-    stack:['React.js','Spring Boot','Spring Security','MongoDB','JWT','GitHub Webhooks'],
-    github:'https://github.com/misha141/jira-dashboard-backend'
-  },
-  {
-    name:'MentorMatch',subtitle:'// Real-Time Mentor-Student Matching',date:'2024 – 2025',
-    overview:'A real-time application pairing students with industry mentors based on NLP-extracted skills from uploaded resumes. Upload your resume and get matched instantly during live events.',
-    highlights:['Wrote a custom bipartite matching algorithm maximizing skill-compatibility scores across all available mentors and students simultaneously','Built a resume parsing pipeline using NLP to extract skills, experience level, and domain keywords from PDFs in real time','Used WebSockets for live match delivery and Redis pub/sub to broadcast results across multiple server instances without race conditions','Handled 500+ concurrent connections during peak hackathon events with no dropped messages'],
-    stack:['Node.js','WebSockets','Redis','NLP','Python','PostgreSQL','React'],
-    github:'https://github.com/misha141'
-  },
-  {
-    name:'GraceLang',subtitle:'// Custom Programming Language · ASU',date:'Mar – May 2025',
-    overview:'A beginner-friendly programming language inspired by Grace Hopper, built from scratch with a complete lexer, parser, and tree-walking interpreter. Full support for arithmetic, conditionals, loops, and multiple data types.',
-    highlights:['Designed and implemented a full language pipeline: lexer, parser, AST, and tree-walking interpreter from scratch','Supported data types (integers, floats, booleans, strings), arithmetic operators, relational comparisons, and assignment','Implemented control structures: if-else conditionals and while/for loops','Built intuitive print constructs supporting all data types with clear beginner-friendly syntax'],
-    stack:['Compiler Design','Lexer/Parser','AST','Interpreter','Python'],
-    github:'https://github.com/misha141'
-  },
-  {
-    name:'Scrum Simulator',subtitle:'// Agile PM Tool · Java GUI · ASU',date:'Sep – Nov 2024',
-    overview:'A Java GUI application simulating Scrum project management workflows. Led as Scrum Master across multiple sprints — weekly standups, sprint retrospectives, and a final stakeholder demo.',
-    highlights:['Developed a Java Swing GUI simulating sprint boards, task assignments, and velocity tracking','Led as Scrum Master: 2-3 weekly meetings, sprint planning, and retrospectives','Managed project timeline and task tracking on Taiga, coordinating a multi-engineer team','Conducted code reviews and organized the final stakeholder demo'],
-    stack:['Java','Java Swing','Agile/Scrum','OOP','Taiga'],
-    github:'https://github.com/misha141'
-  },
-  {
-    name:'Intent Recognition',subtitle:'// NLP Chatbot · Dell Technologies',date:'Nov 2021 – Mar 2022',
-    overview:'An intent recognition system built at Dell using neural networks and NLP to classify user queries. Integrated with the enterprise .NET application via a Flask API bridge.',
-    highlights:['Trained a neural network on preprocessed intent data using TensorFlow and TFLearn with stemming and tokenization','Built a vocabulary and label set from scratch — fully custom pipeline with no pre-trained embeddings','Deployed as a Flask REST API receiving queries from the .NET app and returning classified intents','Used NLTK for tokenization, stemming, and bag-of-words feature extraction'],
-    stack:['Python','TensorFlow','TFLearn','NLTK','Flask','NLP'],
-    github:'https://github.com/misha141'
-  },
-  {
-    name:'Smart City Parking',subtitle:'// Android + QR · DIT University',date:'Mar 2020 – Jul 2021',
-    overview:'An Android app for smart parking slot management using QR codes and real-time server-client communication. Drivers scan to check in/out; the system auto-tracks time and calculates payments.',
-    highlights:['Built a Java Swing app for QR code generation with accurate entry/exit time tracking for automated payment calculation','Designed socket-based communication between the QR display station and Android scanning devices','Implemented an Android interface with real-time slot availability updates','Automated payment calculation based on time differential between entry and exit scans'],
-    stack:['Java','Android','Java Swing','Socket Programming','QR Codes'],
-    github:'https://github.com/misha141'
-  }
-];
-
-// ── CUSTOM CURSOR ──
-const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
-let mx=0,my=0,rx=0,ry=0;
-document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
-(function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(animRing)})();
-document.querySelectorAll('a,button,.proj-card,.exp-tab,.skill-pill').forEach(el=>{
-  el.addEventListener('mouseenter',()=>{cursor.style.width='6px';cursor.style.height='6px';ring.style.width='52px';ring.style.height='52px'});
-  el.addEventListener('mouseleave',()=>{cursor.style.width='12px';cursor.style.height='12px';ring.style.width='36px';ring.style.height='36px'});
-});
-
-// ── TYPING ──
-const phrases=['Backend Engineer','AI/ML Builder','Cloud Architect','Full-Stack Developer'];
-let pi=0,ci=0,del=false,txt='';
-function type(){
-  const phrase=phrases[pi];
-  if(!del){txt=phrase.slice(0,++ci);if(ci===phrase.length){del=true;setTimeout(type,1800);return}}
-  else{txt=phrase.slice(0,--ci);if(ci===0){del=false;pi=(pi+1)%phrases.length}}
-  document.getElementById('typed').textContent=txt;
-  setTimeout(type,del?60:90);
-}
-type();
-
-// ── 3D HERO AVATAR ──
-(function(){
-  const canvas=document.getElementById('hero-canvas');
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-  const w=canvas.parentElement.clientWidth,h=canvas.parentElement.clientHeight||500;
-  renderer.setSize(w,h);
-
-  const scene=new THREE.Scene();
-  const camera=new THREE.PerspectiveCamera(45,w/h,0.1,100);
-  camera.position.set(0,0,5);
-
-  // Lights
-  const amb=new THREE.AmbientLight(0x111133,1);
-  scene.add(amb);
-  const pt1=new THREE.PointLight(0x00ffe0,3,20);
-  pt1.position.set(3,3,3);scene.add(pt1);
-  const pt2=new THREE.PointLight(0x7c3aed,2,15);
-  pt2.position.set(-3,-2,2);scene.add(pt2);
-
-  // Floating robot head / avatar
-  const group=new THREE.Group();
-
-  // Head - icosahedron
-  const headGeo=new THREE.IcosahedronGeometry(1.1,1);
-  const headMat=new THREE.MeshPhongMaterial({color:0x0a0a2e,emissive:0x001a1a,shininess:80,transparent:true,opacity:.95});
-  const head=new THREE.Mesh(headGeo,headMat);
-  group.add(head);
-
-  // Wireframe overlay
-  const wireMat=new THREE.MeshBasicMaterial({color:0x00ffe0,wireframe:true,transparent:true,opacity:.15});
-  const wire=new THREE.Mesh(headGeo,wireMat);
-  group.add(wire);
-
-  // Eyes
-  const eyeGeo=new THREE.SphereGeometry(.14,8,8);
-  const eyeMat=new THREE.MeshBasicMaterial({color:0x00ffe0});
-  const eyeGlow=new THREE.MeshBasicMaterial({color:0x00ffe0,transparent:true,opacity:.4});
-  [-0.38,0.38].forEach(x=>{
-    const eye=new THREE.Mesh(eyeGeo,eyeMat);
-    eye.position.set(x,0.18,0.95);
-    group.add(eye);
-    const glow=new THREE.Mesh(new THREE.SphereGeometry(.22,8,8),eyeGlow);
-    glow.position.copy(eye.position);
-    group.add(glow);
-  });
-
-  // Nose line
-  const noseLine=new THREE.Mesh(new THREE.BoxGeometry(.04,.25,.04),new THREE.MeshBasicMaterial({color:0x00ffe0,transparent:true,opacity:.4}));
-  noseLine.position.set(0,-0.12,1.05);
-  group.add(noseLine);
-
-  // Chin dots
-  [-0.18,0,0.18].forEach(x=>{
-    const d=new THREE.Mesh(new THREE.SphereGeometry(.05,6,6),new THREE.MeshBasicMaterial({color:0x7c3aed}));
-    d.position.set(x,-0.65,0.88);
-    group.add(d);
-  });
-
-  // Floating ring around head
-  const ringGeo=new THREE.TorusGeometry(1.55,.025,8,80);
-  const ringMat=new THREE.MeshBasicMaterial({color:0x00ffe0,transparent:true,opacity:.5});
-  const ring3d=new THREE.Mesh(ringGeo,ringMat);
-  ring3d.rotation.x=Math.PI/2;
-  group.add(ring3d);
-
-  const ring2=new THREE.Mesh(new THREE.TorusGeometry(1.8,.015,8,80),new THREE.MeshBasicMaterial({color:0x7c3aed,transparent:true,opacity:.3}));
-  ring2.rotation.x=Math.PI/3;ring2.rotation.z=Math.PI/5;
-  group.add(ring2);
-
-  // Orbiting particles
-  const orbitCount=60;
-  const orbitGeo=new THREE.BufferGeometry();
-  const orbitPos=new Float32Array(orbitCount*3);
-  const orbitAngles=[];
-  for(let i=0;i<orbitCount;i++){
-    const a=Math.random()*Math.PI*2;
-    const r=1.6+Math.random()*.6;
-    const tilt=Math.random()*Math.PI;
-    orbitAngles.push({a,r,tilt,speed:(Math.random()-.5)*.3+.15,y:Math.sin(tilt)*Math.random()*.5});
-    orbitPos[i*3]=Math.cos(a)*r;orbitPos[i*3+1]=orbitAngles[i].y;orbitPos[i*3+2]=Math.sin(a)*r;
-  }
-  orbitGeo.setAttribute('position',new THREE.BufferAttribute(orbitPos,3));
-  const orbitMesh=new THREE.Points(orbitGeo,new THREE.PointsMaterial({color:0x00ffe0,size:.04,transparent:true,opacity:.7}));
-  group.add(orbitMesh);
-
-  scene.add(group);
-
-  // Mouse drag
-  let isDragging=false,prevX=0,prevY=0,rotX=0,rotY=0;
-  canvas.addEventListener('mousedown',e=>{isDragging=true;prevX=e.clientX;prevY=e.clientY});
-  window.addEventListener('mousemove',e=>{
-    if(!isDragging)return;
-    rotY+=(e.clientX-prevX)*.008;rotX+=(e.clientY-prevY)*.008;
-    prevX=e.clientX;prevY=e.clientY;
-  });
-  window.addEventListener('mouseup',()=>isDragging=false);
-
-  let t=0;
-  function animate(){
-    requestAnimationFrame(animate);
-    t+=0.012;
-    // Idle float
-    if(!isDragging){group.rotation.y+=0.005;group.rotation.x=Math.sin(t*.4)*.06;}
-    else{group.rotation.y=rotY;group.rotation.x=rotX;}
-    group.position.y=Math.sin(t*.6)*.08;
-    ring3d.rotation.z+=0.004;
-    ring2.rotation.z-=0.003;
-    // Update orbit particles
-    for(let i=0;i<orbitCount;i++){
-      orbitAngles[i].a+=orbitAngles[i].speed*0.012;
-      const a=orbitAngles[i].a,r=orbitAngles[i].r;
-      orbitPos[i*3]=Math.cos(a)*r;orbitPos[i*3+2]=Math.sin(a)*r;
-    }
-    orbitGeo.attributes.position.needsUpdate=true;
-    // Pulse eyes glow
-    head.material.emissiveIntensity=.5+Math.sin(t*2)*.2;
-    renderer.render(scene,camera);
-  }
-  animate();
-
-  window.addEventListener('resize',()=>{
-    const w2=canvas.parentElement.clientWidth,h2=canvas.parentElement.clientHeight||500;
-    camera.aspect=w2/h2;camera.updateProjectionMatrix();
-    renderer.setSize(w2,h2);
-  });
-})();
-
-// ── 3D SKILLS SPHERE ──
-(function(){
-  const skills=[
-    // languages
-    {name:'Java',cat:'languages',color:0xff6b35},
-    {name:'Python',cat:'languages',color:0xffd700},
-    {name:'JavaScript',cat:'languages',color:0xf7df1e},
-    {name:'TypeScript',cat:'languages',color:0x3178c6},
-    {name:'SQL',cat:'languages',color:0x4479a1},
-    {name:'C#',cat:'languages',color:0x9b4f96},
-    // frontend
-    {name:'React',cat:'frontend',color:0x61dafb},
-    {name:'Next.js',cat:'frontend',color:0xdddddd},
-    {name:'Angular',cat:'frontend',color:0xdd0031},
-    // backend
-    {name:'Spring Boot',cat:'backend',color:0x6db33f},
-    {name:'Spring MVC',cat:'backend',color:0x5aa028},
-    {name:'Spring Security',cat:'backend',color:0x4a8a20},
-    {name:'Hibernate/JPA',cat:'backend',color:0x59666c},
-    {name:'Node.js',cat:'backend',color:0x339933},
-    {name:'FastAPI',cat:'backend',color:0x009688},
-    {name:'RESTful APIs',cat:'backend',color:0x00b4d8},
-    {name:'Microservices',cat:'backend',color:0x48cae4},
-    {name:'Event-Driven',cat:'backend',color:0x0077b6},
-    // ai
-    {name:'LLMs',cat:'ai',color:0x9333ea},
-    {name:'Generative AI',cat:'ai',color:0xb975f5},
-    {name:'RAG',cat:'ai',color:0x7c3aed},
-    {name:'OpenAI APIs',cat:'ai',color:0xa855f7},
-    {name:'Vector Embeds',cat:'ai',color:0xc084fc},
-    {name:'Multi-Agent',cat:'ai',color:0xd946ef},
-    {name:'NLP',cat:'ai',color:0xec4899},
-    // cloud
-    {name:'AWS',cat:'cloud',color:0xff9900},
-    {name:'Azure',cat:'cloud',color:0x0078d4},
-    {name:'PCF',cat:'cloud',color:0x00a0d1},
-    {name:'PostgreSQL',cat:'cloud',color:0x336791},
-    {name:'MySQL',cat:'cloud',color:0x4479a1},
-    {name:'MongoDB',cat:'cloud',color:0x4db33d},
-    {name:'Redis',cat:'cloud',color:0xff4444},
-    {name:'DynamoDB',cat:'cloud',color:0xff9900},
-    {name:'Supabase',cat:'cloud',color:0x3fcf8e},
-    // devops
-    {name:'Docker',cat:'devops',color:0x2496ed},
-    {name:'Kubernetes',cat:'devops',color:0x326ce5},
-    {name:'GitLab CI/CD',cat:'devops',color:0xf97316},
-    {name:'GitHub Actions',cat:'devops',color:0x2088ff},
-    {name:'Jenkins',cat:'devops',color:0xd33833},
-    {name:'HashiCorp Vault',cat:'devops',color:0xff6b6b},
-    {name:'Git',cat:'devops',color:0xf05032},
-  ];
-
-  const wrap=document.getElementById('skills-canvas-wrap');
-  const canvas=document.getElementById('skills-canvas');
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
-  const W=wrap.clientWidth,H=460;
-  renderer.setSize(W,H);
-
-  const scene=new THREE.Scene();
-  const camera=new THREE.PerspectiveCamera(50,W/H,0.1,100);
-  camera.position.z=7;
-
-  const amb=new THREE.AmbientLight(0xffffff,.4);scene.add(amb);
-  const pt=new THREE.PointLight(0x00ffe0,2,20);pt.position.set(0,5,5);scene.add(pt);
-
-  // Distribute skills on a sphere using Fibonacci
-  const n=skills.length,golden=Math.PI*(3-Math.sqrt(5)),radius=3.2;
-  const sprites=[],spriteDatas=[];
-
-  skills.forEach((sk,i)=>{
-    const y=1-(i/(n-1))*2;
-    const r=Math.sqrt(1-y*y);
-    const theta=golden*i;
-    const x=Math.cos(theta)*r,z=Math.sin(theta)*r;
-
-    // Create canvas sprite
-    const c=document.createElement('canvas');c.width=256;c.height=64;
-    const ctx=c.getContext('2d');
-    ctx.fillStyle='rgba(10,10,30,0.85)';
-    ctx.strokeStyle='#'+sk.color.toString(16).padStart(6,'0');
-    ctx.lineWidth=2;
-    roundRect(ctx,2,2,252,60,10);
-    ctx.fill();ctx.stroke();
-    ctx.fillStyle='#'+sk.color.toString(16).padStart(6,'0');
-    ctx.font='bold 28px Segoe UI,sans-serif';
-    ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText(sk.name,128,32);
-
-    const tex=new THREE.CanvasTexture(c);
-    const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false});
-    const sprite=new THREE.Sprite(mat);
-    sprite.scale.set(1.6,.4,1);
-    sprite.position.set(x*radius,y*radius,z*radius);
-    sprite.userData={...sk,origPos:{x:x*radius,y:y*radius,z:z*radius},origScale:1.6};
-    scene.add(sprite);
-    sprites.push(sprite);
-    spriteDatas.push({theta:theta,phi:Math.acos(y),speed:.08+Math.random()*.04});
-  });
-
-  function roundRect(ctx,x,y,w,h,r){
-    ctx.beginPath();ctx.moveTo(x+r,y);
-    ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
-    ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
-    ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
-    ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
-  }
-
-  // Legend
-  const cats=[...new Set(skills.map(s=>s.cat))];
-  const legend=document.getElementById('skills-legend');
-  cats.forEach(cat=>{
-    const pill=document.createElement('div');
-    pill.className='skill-pill';pill.textContent=cat;
-    pill.dataset.cat=cat;
-    pill.addEventListener('click',()=>{
-      document.querySelectorAll('.skill-pill').forEach(p=>p.classList.remove('active'));
-      pill.classList.toggle('active');
-      const active=pill.classList.contains('active');
-      sprites.forEach(s=>{
-        s.material.opacity=(active&&s.userData.cat!==cat)?.15:1;
-      });
-    });
-    legend.appendChild(pill);
-  });
-
-  // Mouse
-  let isDrag=false,px2=0,py2=0,rotGY=0,rotGX=0;
-  canvas.addEventListener('mousedown',e=>{isDrag=true;px2=e.clientX;py2=e.clientY});
-  window.addEventListener('mousemove',e=>{
-    if(!isDrag)return;
-    rotGY+=(e.clientX-px2)*.006;rotGX+=(e.clientY-py2)*.006;
-    px2=e.clientX;py2=e.clientY;
-  });
-  window.addEventListener('mouseup',()=>isDrag=false);
-
-  let t2=0;
-  function animate(){
-    requestAnimationFrame(animate);
-    t2+=.005;
-    if(!isDrag){rotGY+=.003;}
-    sprites.forEach((s,i)=>{
-      const d=spriteDatas[i];
-      const phi=d.phi,theta=d.theta+rotGY+(t2*.015);
-      const sinP=Math.sin(phi);
-      s.position.set(Math.sin(phi)*Math.cos(theta)*radius,Math.cos(phi)*radius+Math.sin(t2+i)*.05,Math.sin(phi)*Math.sin(theta)*radius);
-      s.material.rotation=0;
-    });
-    renderer.render(scene,camera);
-  }
-  animate();
-
-  window.addEventListener('resize',()=>{
-    const W2=wrap.clientWidth;
-    camera.aspect=W2/H;camera.updateProjectionMatrix();
-    renderer.setSize(W2,H);
-  });
-})();
-
-// ── MINI PROJECT CANVASES ──
-document.querySelectorAll('.proj-mini-canvas').forEach(canvas=>{
-  const color=parseInt(canvas.dataset.color);
-  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
-  renderer.setSize(canvas.parentElement.clientWidth||300,160);
-  const scene=new THREE.Scene();
-  const camera=new THREE.PerspectiveCamera(50,canvas.parentElement.clientWidth/160,0.1,50);
-  camera.position.z=3;
-  const geo=new THREE.IcosahedronGeometry(.9,0);
-  const mat=new THREE.MeshPhongMaterial({color,wireframe:false,transparent:true,opacity:.7,shininess:100});
-  const wire=new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity:.3});
-  const mesh=new THREE.Mesh(geo,mat),wireMesh=new THREE.Mesh(geo,wire);
-  scene.add(mesh,wireMesh);
-  scene.add(new THREE.PointLight(0xffffff,2,10));
-  let t=Math.random()*100;
-  (function animate(){requestAnimationFrame(animate);t+=.015;mesh.rotation.x=t*.4;mesh.rotation.y=t*.6;wireMesh.rotation.copy(mesh.rotation);renderer.render(scene,camera)})();
-});
-
-// ── EXPERIENCE TABS ──
-document.querySelectorAll('.exp-tab').forEach(tab=>{
-  tab.addEventListener('click',()=>{
-    const i=tab.dataset.tab;
-    document.querySelectorAll('.exp-tab').forEach(t=>t.classList.remove('active'));
-    document.querySelectorAll('.exp-panel').forEach(p=>p.classList.remove('active'));
-    tab.classList.add('active');
-    document.querySelector(`.exp-panel[data-panel="${i}"]`).classList.add('active');
-  });
-});
-
-// ── PROJECT MODAL ──
-const overlay=document.getElementById('modal-overlay');
-const modalClose=document.getElementById('modal-close');
-document.querySelectorAll('.proj-card').forEach(card=>{
-  card.addEventListener('click',()=>{
-    const i=parseInt(card.dataset.project);
-    const p=PROJECTS[i];
-    document.getElementById('modal-title').textContent=p.name;
-    document.getElementById('modal-subtitle').textContent=p.subtitle;
-    document.getElementById('modal-body').innerHTML=`
-      <div class="modal-section">
-        <h4>Overview</h4>
-        <p>${p.overview}</p>
+<!-- ============================ SKILLS ============================ -->
+<section class="block" id="skills" data-screen-label="Skills" style="padding-top:30px;">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow reveal" style="margin-bottom:16px;">Toolkit</div>
+        <h2 class="title reveal" data-d="1">The stack I<br />reach for</h2>
       </div>
-      <div class="modal-section">
-        <h4>What I built</h4>
-        <ul>${p.highlights.map(h=>`<li>${h}</li>`).join('')}</ul>
+      <p class="lead reveal" data-d="2">Deep in the JVM, comfortable across the cloud, and increasingly living in the AI layer.</p>
+    </div>
+
+    <div class="skill-grid">
+      <div class="skill-card liquid-glass glass-solid reveal">
+        <div class="cat"><span class="num">01</span><span class="name serif">Languages &amp; Frontend</span></div>
+        <div class="chips">
+          <span class="chip key">Java 8 / 11 / 17</span><span class="chip">Python</span><span class="chip">TypeScript</span><span class="chip">JavaScript</span><span class="chip">SQL</span><span class="chip">C#</span><span class="chip key">React</span><span class="chip">Next.js</span><span class="chip">Angular</span>
+        </div>
       </div>
-      <div class="modal-section">
-        <h4>Stack</h4>
-        <div class="modal-stack">${p.stack.map(s=>`<span class="modal-tag">${s}</span>`).join('')}</div>
+
+      <div class="skill-card liquid-glass glass-solid reveal" data-d="1">
+        <div class="cat"><span class="num">02</span><span class="name serif">Backend</span></div>
+        <div class="chips">
+          <span class="chip key">Spring Boot</span><span class="chip">Spring MVC</span><span class="chip">Spring Security</span><span class="chip">Hibernate / JPA</span><span class="chip">Node.js</span><span class="chip">FastAPI</span><span class="chip">REST APIs</span><span class="chip key">Microservices</span><span class="chip">Event-driven</span>
+        </div>
       </div>
-      <div class="modal-links">
-        <a href="${p.github}" target="_blank" class="btn btn-ghost">View on GitHub ↗</a>
+
+      <div class="skill-card liquid-glass glass-solid reveal">
+        <div class="cat"><span class="num">03</span><span class="name serif">AI / ML</span></div>
+        <div class="chips">
+          <span class="chip key">LLMs</span><span class="chip">Generative AI</span><span class="chip key">RAG</span><span class="chip">OpenAI (GPT-4, Whisper)</span><span class="chip">Vector Embeddings · Pinecone</span><span class="chip">Multi-agent Workflows</span><span class="chip">NLP</span>
+        </div>
       </div>
-    `;
-    overlay.classList.add('open');
-    document.body.style.overflow='hidden';
-  });
-});
-modalClose.addEventListener('click',closeModal);
-overlay.addEventListener('click',e=>{if(e.target===overlay)closeModal()});
-function closeModal(){overlay.classList.remove('open');document.body.style.overflow='';}
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
-// ── SCROLL REVEAL ──
-const observer=new IntersectionObserver(entries=>{
-  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')});
-},{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+      <div class="skill-card liquid-glass glass-solid reveal" data-d="1">
+        <div class="cat"><span class="num">04</span><span class="name serif">Cloud &amp; Databases</span></div>
+        <div class="chips">
+          <span class="chip key">AWS</span><span class="chip">EC2 · S3 · ECS</span><span class="chip">API Gateway</span><span class="chip">Aurora PostgreSQL</span><span class="chip">Azure</span><span class="chip">PCF</span><span class="chip">PostgreSQL · MySQL</span><span class="chip">MongoDB · Redis</span><span class="chip">DynamoDB</span><span class="chip">Supabase</span>
+        </div>
+      </div>
 
-// ── CONTACT FORM ──
-function handleSubmit(e){
-  e.preventDefault();
-  const btn=e.target.querySelector('button');
-  btn.textContent='Sent ✓';btn.style.background='#00b890';
-  setTimeout(()=>{btn.textContent='Send it →';btn.style.background='';e.target.reset()},3000);
-}
+      <div class="skill-card liquid-glass glass-solid reveal" style="grid-column:span 2;">
+        <div class="cat"><span class="num">05</span><span class="name serif">DevOps</span></div>
+        <div class="chips">
+          <span class="chip key">Docker</span><span class="chip key">Kubernetes</span><span class="chip">GitLab CI/CD</span><span class="chip">GitHub Actions</span><span class="chip">Jenkins</span><span class="chip">HashiCorp Vault</span><span class="chip">Git</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-// ── PROJECTS CAROUSEL ──
-(function(){
-  const grid=document.querySelector('.projects-grid');
-  const prev=document.getElementById('proj-prev');
-  const next=document.getElementById('proj-next');
-  if(!grid||!prev||!next)return;
-  const cards=Array.from(grid.querySelectorAll('.proj-card'));
-  const PER=3,total=Math.ceil(cards.length/PER);
-  let page=0;
-  const show=p=>{
-    page=Math.max(0,Math.min(p,total-1));
-    cards.forEach((c,i)=>{
-      const vis=i>=page*PER&&i<(page+1)*PER;
-      c.classList.toggle('proj-hidden',!vis);
-      if(vis)c.style.animation='fadeSlide .35s ease';
-    });
-    prev.disabled=page===0;
-    next.disabled=page>=total-1;
-  };
-  prev.addEventListener('click',()=>show(page-1));
-  next.addEventListener('click',()=>show(page+1));
-  show(0);
-})();
+<!-- ============================ CONTACT ============================ -->
+<section class="contact" id="contact" data-screen-label="Contact">
+  <div class="wrap">
+    <div class="eyebrow reveal" style="margin-bottom:26px;">Let's talk</div>
+    <h2 class="reveal" data-d="1">Have a system that<br />needs to scale?</h2>
+    <a class="mailto reveal" data-d="2" href="mailto:mishakumari559@gmail.com">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="width:0.85em;height:0.85em;"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+      mishakumari559@gmail.com
+    </a>
 
-// ── NAV ACTIVE ──
-const sections=document.querySelectorAll('section[id]');
-window.addEventListener('scroll',()=>{
-  let cur='';
-  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-150)cur=s.id});
-  document.querySelectorAll('.nav-links a').forEach(a=>{
-    a.style.color=a.getAttribute('href')==='#'+cur?'var(--accent)':'';
-  });
-});
-</script>
+    <div class="socials reveal" data-d="3">
+      <a class="social liquid-glass" href="https://linkedin.com/in/misha-kumari/" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14zM8.34 18.34v-7.2H6.06v7.2h2.28zM7.2 9.9a1.32 1.32 0 1 0 0-2.64 1.32 1.32 0 0 0 0 2.64zm11.14 8.44v-3.95c0-2.11-.45-3.74-2.92-3.74-1.19 0-1.98.65-2.31 1.27h-.03v-1.07h-2.19v7.49h2.28v-3.71c0-.98.19-1.92 1.4-1.92 1.2 0 1.22 1.12 1.22 1.99v3.64h2.28z"/></svg>
+      </a>
+      <a class="social liquid-glass" href="https://github.com/misha141" target="_blank" rel="noopener" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.57 2.34 1.12 2.91.86.09-.66.35-1.12.63-1.38-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.36 9.36 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.81-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+      </a>
+      <a class="social liquid-glass" href="mailto:mishakumari559@gmail.com" aria-label="Email">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+      </a>
+    </div>
+
+    <footer class="foot" style="margin-top:80px;">
+      <span class="mono">© 2026 Misha Kumari</span>
+      <span class="mono">Java · Cloud · AI</span>
+    </footer>
+  </div>
+</section>
+
+<script src="app.js"></script>
+<script src="tweaks.js"></script>
 </body>
 </html>
