@@ -36,7 +36,7 @@
   <div class="hero-content">
     <div class="eyebrow hero-eyebrow reveal in">Java Full Stack Engineer · AI Systems</div>
     <h1 class="reveal in" data-d="1">I engineer scalable systems<br />and bring <em>AI</em> to life</h1>
-    <p class="sub reveal in" data-d="2">From 1.5M+ daily transactions at Dell to real-time AI matching at Arizona State. I build backends that don't flinch and intelligence that ships.</p>
+    <p class="sub reveal in" data-d="2">From 1.5M+ daily transactions at Dell to AI pipelines publishing for real clients today. I build backends that don't flinch and intelligence that ships.</p>
     <div class="hero-actions reveal in" data-d="3">
       <a class="btn btn-primary" href="#work">
         View my work
@@ -73,6 +73,18 @@
 
     <div class="work-grid">
       <article class="work-card span-2 liquid-glass glass-solid reveal">
+        <span class="tag">The Automation Interns · Forward Deployed</span>
+        <h3>AI content pipeline publishing for a real client</h3>
+        <p>Embedded with Precision Concrete Cutting to build a pipeline that drafts, illustrates, reviews and publishes social posts to LinkedIn, Instagram, Facebook and X. Every post is grounded in the client's own sources, checked by a second LLM, and approved by a human before it goes out.</p>
+        <div class="metric-row">
+          <div class="metric"><span class="v">1,100+</span><span class="l">users reached</span></div>
+          <div class="metric"><span class="v">4.7%</span><span class="l">peak engagement</span></div>
+          <div class="metric"><span class="v">1–6</span><span class="l">sources per post</span></div>
+        </div>
+        <div class="stack"><span>Flask</span><span>Supabase</span><span>Gemini</span><span>Remotion</span><span>Zernio API</span><span>Google Drive API</span></div>
+      </article>
+
+      <article class="work-card span-2 liquid-glass glass-solid reveal">
         <span class="tag">Dell Technologies · Backend Platform</span>
         <h3>Event-driven pipelines orchestrating 1.5M+ daily transactions</h3>
         <p>Fault-tolerant, asynchronous messaging across distributed enterprise nodes, built with Spring Boot, RabbitMQ and IBM MQ, deployed cloud-native on PCF with auto-scaling tuned to cut infrastructure overhead.</p>
@@ -82,6 +94,20 @@
           <div class="metric"><span class="v">0</span><span class="l">prod regressions</span></div>
         </div>
         <div class="stack"><span>Spring Boot</span><span>RabbitMQ</span><span>IBM MQ</span><span>PCF</span><span>GitLab CI/CD</span><span>JUnit / Mockito</span></div>
+      </article>
+
+      <article class="work-card liquid-glass glass-solid reveal" data-d="1">
+        <span class="tag">MyEdMaster · AI / Full Stack</span>
+        <h3>Adaptive course generator</h3>
+        <p>An assessment scores each learner's gaps by topic, then an LLM pipeline builds a personal roadmap: deeper lessons where they're weak, lighter ones where they're strong, and a quiz after every lesson.</p>
+        <div class="stack"><span>React</span><span>Django REST</span><span>Python</span><span>MySQL</span><span>LLMs</span></div>
+      </article>
+
+      <article class="work-card liquid-glass glass-solid reveal" data-d="2">
+        <span class="tag">Personal · Multi-agent RAG</span>
+        <h3>ClaimCheck</h3>
+        <p>A multi-agent fact-checking system that retrieves evidence with RAG and has agents verify each claim against it.</p>
+        <div class="stack"><span>Python</span><span>FastAPI</span><span>Pinecone</span><span>OpenAI</span></div>
       </article>
 
       <article class="work-card liquid-glass glass-solid reveal" data-d="1">
@@ -127,6 +153,32 @@
     </div>
 
     <div class="timeline">
+      <article class="tl-item liquid-glass glass-solid reveal">
+        <div class="tl-meta">
+          <span class="tl-when">2026 – Present</span>
+          <span class="tl-role serif">Forward Deployed Engineer</span>
+          <span class="tl-org">The Automation Interns <span class="place">· USA</span></span>
+        </div>
+        <ul class="tl-points">
+          <li>Delivered an AI content pipeline that publishes client-approved posts to LinkedIn, Instagram, Facebook and X, reaching <b>1,100+ users</b> in its first weeks with engagement rates of up to <b>4.7%</b> <b>(Flask, Supabase, Zernio API)</b>.</li>
+          <li>Eliminated unsupported claims in AI-generated posts with a retrieval and review chain that grounds each post in <b>1 to 6 client sources</b>, checks it with a second LLM, and blocks any draft that can't be backed up.</li>
+          <li>Worked directly with the business owner to turn post feedback into generation changes, and moved all app data into the <b>client-owned Supabase</b> project so the client keeps ownership.</li>
+        </ul>
+      </article>
+
+      <article class="tl-item liquid-glass glass-solid reveal">
+        <div class="tl-meta">
+          <span class="tl-when">2026 – Present</span>
+          <span class="tl-role serif">Software Engineer</span>
+          <span class="tl-org">MyEdMaster <span class="place">· USA</span></span>
+        </div>
+        <ul class="tl-points">
+          <li>Building an adaptive course generation system from scratch <b>(React, Django, MySQL)</b> that scores knowledge gaps per topic and generates a personalized learning roadmap.</li>
+          <li>Designed a <b>Django REST Framework</b> backend around a stateless LLM pipeline package that handles syllabus, assessment, grading, roadmap and lesson generation.</li>
+          <li>Added per-lesson quizzes that send learners back to the same lesson with capped retries, and redesigned the linear flow into a <b>multi-course dashboard</b> based on real usage.</li>
+        </ul>
+      </article>
+
       <article class="tl-item liquid-glass glass-solid reveal">
         <div class="tl-meta">
           <span class="tl-when">Oct 2024 – May 2026</span>
@@ -203,14 +255,14 @@
       <div class="skill-card liquid-glass glass-solid reveal" data-d="1">
         <div class="cat"><span class="num">02</span><span class="name serif">Backend</span></div>
         <div class="chips">
-          <span class="chip key">Spring Boot</span><span class="chip">Spring MVC</span><span class="chip">Spring Security</span><span class="chip">Hibernate / JPA</span><span class="chip">Node.js</span><span class="chip">FastAPI</span><span class="chip">REST APIs</span><span class="chip key">Microservices</span><span class="chip">Event-driven</span>
+          <span class="chip key">Spring Boot</span><span class="chip">Spring MVC</span><span class="chip">Spring Security</span><span class="chip">Hibernate / JPA</span><span class="chip">Node.js</span><span class="chip">Django · DRF</span><span class="chip">Flask</span><span class="chip">FastAPI</span><span class="chip">REST APIs</span><span class="chip key">Microservices</span><span class="chip">Event-driven</span>
         </div>
       </div>
 
       <div class="skill-card liquid-glass glass-solid reveal">
         <div class="cat"><span class="num">03</span><span class="name serif">AI / ML</span></div>
         <div class="chips">
-          <span class="chip key">LLMs</span><span class="chip">Generative AI</span><span class="chip key">RAG</span><span class="chip">OpenAI (GPT-4, Whisper)</span><span class="chip">Vector Embeddings · Pinecone</span><span class="chip">Multi-agent Workflows</span><span class="chip">NLP</span>
+          <span class="chip key">LLMs</span><span class="chip">Generative AI</span><span class="chip key">RAG</span><span class="chip">OpenAI (GPT-4, Whisper)</span><span class="chip">Vector Embeddings · Pinecone</span><span class="chip">Multi-agent Workflows</span><span class="chip">Prompt Engineering</span><span class="chip">LLM Evaluation</span><span class="chip">NLP</span>
         </div>
       </div>
 
